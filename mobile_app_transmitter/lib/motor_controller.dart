@@ -1,51 +1,52 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
 
-// class RestAPIMotorController {
-//   // Replace with your server IP
-//   final String serverUrl = 'http://192.168.0.207:3000';
-
-//   Future<void> sendCommand(int x, int y) async {
-//     final response = await http.post(
-//       Uri.parse('$serverUrl/mqtt/send'),
-//       headers: {'Content-Type': 'application/json'},
-//       body: jsonEncode({'x': x, 'y': y}),
-//     );
-
-//     if (response.statusCode != 200 && response.statusCode != 201) {
-//       throw Exception('Failed to send command');
-//     }
-//   }
-
-//   // Convenience methods
-//   Future<void> forward() => sendCommand(0, 1);
-//   Future<void> backward() => sendCommand(0, -1);
-//   Future<void> turnRight() => sendCommand(1, 0);
-//   Future<void> turnLeft() => sendCommand(-1, 0);
-//   Future<void> stop() => sendCommand(0, 0);
-// }
+import 'mqtt_config.dart';
 
 class MqttMotorController {
   late MqttServerClient client;
-  final String broker = '192.168.0.207'; // Your Mac's IP
-  final int port = 1883;
-  final String topic = 'device/xy';
 
-  Future<void> connect() async {
-    client = MqttServerClient(broker, 'flutter_client');
-    client.port = port;
+  /// Called when the broker connection is established or lost (after [connect], or later if the socket drops).
+  void Function(bool connected)? onConnectionChanged;
+
+  /// Returns whether the client is connected after the attempt.
+  Future<bool> connect() async {
+    client = MqttServerClient(MqttConfig.brokerHost, MqttConfig.clientId);
+    client.port = MqttConfig.port;
     client.keepAlivePeriod = 60;
+
+    if (MqttConfig.useTls) {
+      client.secure = true;
+    }
+
     client.onConnected = () => print('Connected to MQTT');
-    client.onDisconnected = () => print('Disconnected from MQTT');
+    client.onDisconnected = () {
+      print('Disconnected from MQTT');
+      onConnectionChanged?.call(false);
+    };
 
     try {
-      await client.connect();
+      await client.connect(MqttConfig.username, MqttConfig.password);
     } catch (e) {
       print('Connection failed: $e');
       client.disconnect();
+      onConnectionChanged?.call(false);
+      return false;
     }
+
+    final ok = client.connectionStatus?.state == MqttConnectionState.connected;
+    onConnectionChanged?.call(ok);
+    return ok;
+  }
+
+  /// Drops the current session and runs [connect] again (same broker credentials).
+  Future<bool> reconnect() async {
+    try {
+      client.disconnect();
+    } catch (_) {}
+    return connect();
   }
 
   void sendCommand(int x, int y) {
@@ -58,15 +59,18 @@ class MqttMotorController {
     final builder = MqttClientPayloadBuilder();
     builder.addString(payload);
 
-    client.publishMessage(topic, MqttQos.atLeastOnce, builder.payload!);
+    client.publishMessage(
+      MqttConfig.topic,
+      MqttQos.atLeastOnce,
+      builder.payload!,
+    );
     print('Sent: $payload');
   }
 
-  // Convenience methods
-  void forward() => sendCommand(0, 1);
-  void backward() => sendCommand(0, -1);
-  void turnRight() => sendCommand(1, 0);
-  void turnLeft() => sendCommand(-1, 0);
+  // void forward() => sendCommand(0, 1);
+  // void backward() => sendCommand(0, -1);
+  // void turnRight() => sendCommand(1, 0);
+  // void turnLeft() => sendCommand(-1, 0);
   void stop() => sendCommand(0, 0);
 
   void disconnect() {

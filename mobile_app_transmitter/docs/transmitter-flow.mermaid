@@ -1,0 +1,31 @@
+%% transmitter-flow.mermaid — v2 (sync with docs/README.md, ARCHITECTURE, MQTT-TRANSMITTER)
+%% https://mermaid.live  |  Remove classDef/class block if renderer fails
+
+flowchart TB
+    subgraph DEV["Phone / Flutter"]
+        STR["sensors_plus<br/>accelerometerEventStream()"]
+        AC["AccelerometerController<br/>lib/accelerometer_controller.dart"]
+        UI["AccelerometerView<br/>live x y display"]
+        PAGE["AccelerometerPage<br/>lib/accelerometer_page.dart<br/>threshold 2.0, Y then X"]
+        MC["MqttMotorController<br/>lib/motor_controller.dart"]
+    end
+
+    BRK["Mosquitto broker<br/>topic device/xy : 1883<br/>QoS at least once"]
+
+    STR --> AC
+    AC --> PAGE
+    AC -.-> UI
+    PAGE -->|"sendCommand x,y"| MC
+    MC -->|"publish JSON"| BRK
+
+    classDef sensor fill:#fef3c7,stroke:#d97706,stroke-width:2px
+    classDef page fill:#fce7f3,stroke:#db2777,stroke-width:2px
+    classDef mqtt fill:#ecfeff,stroke:#0891b2,stroke-width:2px
+    classDef broker fill:#faf5ff,stroke:#9333ea,stroke-width:2px
+    classDef ui fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px
+
+    class STR,AC sensor
+    class PAGE page
+    class MC mqtt
+    class BRK broker
+    class UI ui

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 880" font-family="Segoe UI, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="hdr" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#1e3a5f"/>
+      <stop offset="100%" style="stop-color:#1e40af"/>
+    </linearGradient>
+    <filter id="sh" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.15"/>
+    </filter>
+    <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0 0, 8 4, 0 8" fill="#2563eb"/>
+    </marker>
+    <marker id="arrPurp" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0 0, 8 4, 0 8" fill="#9333ea"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="880" fill="#f8fafc"/>
+  <text x="550" y="34" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="700">Mobile transmitter (Flutter) - sensor to MQTT</text>
+  <text x="550" y="58" text-anchor="middle" fill="#64748b" font-size="12">How accelerometer events become JSON commands on the LAN</text>
+  <text x="550" y="78" text-anchor="middle" fill="#2563eb" font-size="10" font-weight="600">Diagram revision 2 - see docs/README.md and transmitter-flow.mermaid</text>
+
+  <rect x="40" y="90" width="360" height="48" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="56" y="110" fill="#334155" font-size="11" font-weight="600">Legend</text>
+  <line x1="56" y1="120" x2="100" y2="120" stroke="#2563eb" stroke-width="3"/>
+  <text x="108" y="124" fill="#475569" font-size="10">Sensor / UI</text>
+  <line x1="220" y1="120" x2="264" y2="120" stroke="#9333ea" stroke-width="2"/>
+  <text x="272" y="124" fill="#475569" font-size="10">MQTT publish</text>
+
+  <rect x="40" y="162" width="180" height="110" rx="10" fill="url(#hdr)" filter="url(#sh)"/>
+  <text x="130" y="190" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="600">Device</text>
+  <text x="130" y="212" text-anchor="middle" fill="#bfdbfe" font-size="10">Accelerometer</text>
+  <text x="130" y="232" text-anchor="middle" fill="#93c5fd" font-size="9">sensors_plus</text>
+  <text x="130" y="254" text-anchor="middle" fill="#93c5fd" font-size="9">portrait lock</text>
+
+  <path d="M 230 217 L 280 217" stroke="#2563eb" stroke-width="2.5" fill="none" marker-end="url(#arrBlue)"/>
+
+  <rect x="280" y="162" width="200" height="110" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="380" y="192" text-anchor="middle" fill="#92400e" font-size="11" font-weight="600">AccelerometerController</text>
+  <text x="380" y="214" text-anchor="middle" fill="#78350f" font-size="9">accelerometer_controller.dart</text>
+  <text x="380" y="232" text-anchor="middle" fill="#a16207" font-size="8">accelerometerEventStream</text>
+  <text x="380" y="250" text-anchor="middle" fill="#64748b" font-size="8">event x,y - interval ms</text>
+
+  <path d="M 480 217 L 520 217" stroke="#2563eb" stroke-width="2.5" fill="none" marker-end="url(#arrBlue)"/>
+
+  <rect x="520" y="158" width="260" height="120" rx="8" fill="#ffffff" stroke="#db2777" stroke-width="2" filter="url(#sh)"/>
+  <text x="650" y="184" text-anchor="middle" fill="#9d174d" font-size="11" font-weight="600">AccelerometerPage</text>
+  <text x="650" y="204" text-anchor="middle" fill="#831843" font-size="9">accelerometer_page.dart</text>
+  <text x="650" y="224" text-anchor="middle" fill="#be185d" font-size="9">threshold 2.0, priority Y then X</text>
+  <text x="650" y="244" text-anchor="middle" fill="#64748b" font-size="8">forward back left right stop</text>
+  <text x="650" y="264" text-anchor="middle" fill="#64748b" font-size="8">if MQTT connected</text>
+
+  <path d="M 780 217 L 830 217" stroke="#2563eb" stroke-width="2.5" fill="none" marker-end="url(#arrBlue)"/>
+
+  <rect x="830" y="162" width="230" height="110" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+  <text x="945" y="190" text-anchor="middle" fill="#0e7490" font-size="11" font-weight="600">MqttMotorController</text>
+  <text x="945" y="212" text-anchor="middle" fill="#0f766e" font-size="9">motor_controller.dart</text>
+  <text x="945" y="230" text-anchor="middle" fill="#64748b" font-size="8">broker IP, port 1883</text>
+  <text x="945" y="248" text-anchor="middle" fill="#64748b" font-size="8">topic device/xy</text>
+  <text x="945" y="266" text-anchor="middle" fill="#64748b" font-size="8">QoS at least once</text>
+
+  <path d="M 945 272 L 945 302" stroke="#9333ea" stroke-width="2.5" fill="none" marker-end="url(#arrPurp)"/>
+
+  <rect x="820" y="302" width="250" height="95" rx="12" fill="#faf5ff" stroke="#9333ea" stroke-width="2" filter="url(#sh)"/>
+  <text x="945" y="332" text-anchor="middle" fill="#581c87" font-size="12" font-weight="700">Mosquitto broker</text>
+  <text x="945" y="356" text-anchor="middle" fill="#6b21a8" font-size="10">Receives publish</text>
+  <text x="945" y="378" text-anchor="middle" fill="#7c3aed" font-size="9">Payload JSON x y</text>
+
+  <rect x="40" y="328" width="760" height="72" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="56" y="352" fill="#334155" font-size="10" font-weight="600">Startup (initState)</text>
+  <text x="56" y="372" fill="#475569" font-size="9">MqttMotorController.connect() then accelerometer start. On dispose: controller dispose and MQTT disconnect.</text>
+  <text x="56" y="390" fill="#64748b" font-size="8">Sensor error shows dialog if accelerometer unavailable.</text>
+
+  <rect x="40" y="625" width="1020" height="230" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="60" y="652" fill="#0f172a" font-size="13" font-weight="700">How one gesture update is handled</text>
+  <text x="70" y="678" fill="#334155" font-size="10">1. sensors_plus delivers a new AccelerometerEvent with x and y.</text>
+  <text x="70" y="700" fill="#334155" font-size="10">2. UI rebuilds; if MQTT is not connected yet, mapping still runs but sendCommand returns early without publish.</text>
+  <text x="70" y="722" fill="#334155" font-size="10">3. Compare x and y to threshold 2.0: Y first (forward or backward), else X (right or left), else stop.</text>
+  <text x="70" y="744" fill="#334155" font-size="10">4. MqttMotorController calls sendCommand with integer pair, for example forward as x=0 y=1.</text>
+  <text x="70" y="766" fill="#334155" font-size="10">5. Payload is JSON string, published to topic device/xy with MQTT QoS at least once.</text>
+  <text x="70" y="788" fill="#334155" font-size="10">6. IoT subscriber on the same LAN receives the message and drives motors (see reciver/docs/iot-device-request-flow.svg).</text>
+  <text x="70" y="818" fill="#64748b" font-size="9">Broker host and port are set in motor_controller.dart; phone and broker must share the same network.</text>
+
+  <text x="40" y="868" fill="#94a3b8" font-size="9">transmitter-request-flow.svg rev 2 - mobile_app_transmitter/docs/</text>
+</svg>
